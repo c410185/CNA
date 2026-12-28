@@ -9,11 +9,16 @@ N = {'创': ('创业板', '159915'), '红': ('红利低波', '512890')}
 def send_issue(title, body):
     token = os.environ.get('GITHUB_TOKEN')
     repo = os.environ.get('GITHUB_REPOSITORY', 'endongxu555-beep/CNA')
+    owner = repo.split('/')[0]
     if not token:
         print('未设置 GITHUB_TOKEN，跳过创建 Issue')
         return
     url = f'https://api.github.com/repos/{repo}/issues'
-    payload = json.dumps({'title': title, 'body': body}).encode('utf-8')
+    payload = json.dumps({
+        'title': title,
+        'body': f'@{owner} 出现换仓信号，请查看详情：\n\n' + body,
+        'assignees': [owner],
+    }).encode('utf-8')
     req = urllib.request.Request(url, data=payload, method='POST', headers={
         'Authorization': f'Bearer {token}',
         'Accept': 'application/vnd.github+json',
