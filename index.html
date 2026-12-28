@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全球资产概览与轮动买点工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232456d6'/%3E%3Cpath d='M12 44 L26 30 L36 37 L52 18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
   color-scheme:light;--bg:#f2f4f8;--card:#fff;--card2:#f8f9fc;--ink:#17202e;--mute:#5b6577;--line:#dfe4ec;
@@ -128,7 +129,6 @@ footer small{display:block;line-height:1.8}
 </header>
 
 <main>
-<!-- ================= 1. 概览 ================= -->
 <div class="view" id="v-overview">
   <div class="grid g3" id="kpiRow" style="margin-bottom:6px"></div>
 
@@ -161,7 +161,6 @@ footer small{display:block;line-height:1.8}
   <div class="grid agrid" id="topCheapGrid"></div>
 </div>
 
-<!-- ================= 2. 便宜资产与买点 ================= -->
 <div class="view" id="v-cheap" hidden>
   <div class="infobox">
     <b>怎么用这一页：</b>“便宜”不等于马上涨，也不等于不会继续跌。权益类默认把 <b>PE 分位 50% + PB 分位 20% + 近 5 年价格分位 30%</b> 合成一个“便宜分”（0–100，<b>分数越低越便宜</b>；证券/银行等强周期行业默认以 PB 为主）。你可以点下面“调整便宜分权重”改成自己的偏好。每张卡片里的参考买点由真实历史行情计算，可直接打开测算份额。
@@ -216,7 +215,6 @@ footer small{display:block;line-height:1.8}
   </section>
 </div>
 
-<!-- ================= 3. 创业板×红利轮动 ================= -->
 <div class="view" id="v-rotation" hidden>
   <div class="warnbox" style="margin-top:0">策略口径：x = 创业板指 399006 ÷ 中证红利低波 H30269（<b>价格指数</b>比值）。x &lt; 0.19 换入创业板（159915），x &gt; 0.34 换入红利低波（512890），中间区间维持原持仓。本模块与「便宜资产」是两套独立思路：轮动看相对强弱，估值买点看绝对贵贱，请不要混用两套规则。</div>
   <section class="card">
@@ -270,7 +268,6 @@ footer small{display:block;line-height:1.8}
   </section>
 </div>
 
-<!-- ================= 4. 投资指导与计算工具 ================= -->
 <div class="view" id="v-tools" hidden>
   <section class="card">
     <h3>工具 1：按能承受的最大亏损倒推投入上限</h3>
@@ -328,9 +325,9 @@ footer small{display:block;line-height:1.8}
 
 <footer>
   <small>数据来源：中证指数官网（H30269）、腾讯行情（A股/港股/美股指数与场内 ETF）、新浪财经（伦敦金 XAU / 伦敦银 XAG 现货）、蛋卷基金公开估值接口（PE/PB/股息率及分位，分位统计窗口以其官网口径为准）。自动更新：工作日北京时间 17:30、21:30（修改代码文件也会自动运行）。轮动信号与历史回测截至 2026-12-25，含分红回测基于指数全收益，未扣 ETF 管理费、佣金与跟踪误差。<b>本页按专业投顾思路整理，提供依据与测算，不替你做决定，并非持牌投资顾问意见，不构成投资建议。</b></small>
+</footer>
 </main>
 
-<!-- 详情弹窗 -->
 <div class="mask" id="mask">
   <div class="modal" role="dialog" aria-modal="true">
     <button class="close" id="mClose" aria-label="关闭">✕</button>
@@ -354,13 +351,11 @@ const store = {
 function chgSpan(v, digits=2){ const c=v>0?'up':(v<0?'dn':'fl'); return `<span class="chg ${c}">${v>0?'+':''}${Number(v).toFixed(digits)}%</span>`; }
 function scoreLabel(s){ if(s==null)return['估值分位暂缺','mid']; if(s<20)return['便宜区','good']; if(s<35)return['偏低 · 逢跌关注','blue']; if(s<60)return['中性 · 持有/定投','mid']; return['偏高 · 不追新高','hot']; }
 
-// ---------- 主题 ----------
 const themeInit = store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(t){ document.documentElement.dataset.theme=t; $('themeBtn').textContent = t==='dark'?'浅色模式':'深色模式'; store.set('theme',t); }
 setTheme(themeInit);
 $('themeBtn').onclick = ()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
-// ---------- 视图切换 ----------
 let currentView = 'overview';
 function switchView(v, pushHash=true){
   if(!['overview','cheap','rotation','tools'].includes(v)) v='overview';
@@ -375,7 +370,6 @@ window.addEventListener('hashchange', ()=>switchView(location.hash.slice(1), fal
 window.switchView = switchView;
 window.setCat = setCat;
 
-// ---------- 通用 SVG 图表 ----------
 function drawChart(box, cfg){
   const a = cfg.data, n = a.length;
   if(!n){ box.innerHTML='<small>暂无走势数据</small>'; return; }
@@ -455,8 +449,7 @@ function ma250Arr(a){
   return out;
 }
 
-// ---------- 资产显示分（支持用户自定义权重） ----------
-let customW = null; // {pe, pb, pr}
+let customW = null;
 function assetScore(a){
   if(a.isMetal || !customW) return {score:a.score, label:a.label, tone:a.tone};
   const parts = [[customW.pe, a.pePct],[customW.pb, a.pbPct],[customW.pr, a.pricePct5y]];
@@ -467,7 +460,6 @@ function assetScore(a){
   return {score:sc, label, tone};
 }
 
-// ---------- 概览渲染 ----------
 let ovFilter = 'all', gsrRange = 'long';
 const OV_ASSET_MAP = {csi300:'a_300', cyb:'a_cyb', star50:'a_star', hsi:'h_hsi', hstech:'h_hstech', spx:'h_spx', ndx:'h_ndx', xau:'m_gold', xag:'m_silver', sh518880:'m_gold', sz161226:'m_silver'};
 
@@ -550,7 +542,6 @@ document.querySelectorAll('#ovChips .chip').forEach(b=>b.onclick=()=>{
 });
 $('goAllCheap').onclick=()=>{switchView('cheap'); setCat('all');};
 
-// ---------- 便宜资产网格 ----------
 let cheapCat='all', cheapSort='score', cheapQ='';
 function assetCardHTML(a){
   const s = assetScore(a);
@@ -618,7 +609,6 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
   renderCheap();
 });
 
-// ---------- 轮动模块 ----------
 const LOW=0.19, HIGH=0.34, N={创:['创业板','159915'],红:['红利低波','512890']};
 const seed=[
   ['2015-05-11','红',.347,13,-31,2,-32],
@@ -678,7 +668,6 @@ function renderRotation(){
   drawR();
 }
 
-// ---------- 通用弹窗与走势图 ----------
 function closeModal(){ $('mask').classList.remove('open'); document.body.style.overflow=''; }
 $('mClose').onclick=closeModal;
 $('mask').addEventListener('click', e=>{ if(e.target===$('mask')) closeModal(); });
@@ -885,7 +874,6 @@ function renderAssetModal(){
 window.openAssetModal = openAssetModal;
 window.openSeriesModal = openSeriesModal;
 
-// ---------- 工具页 ----------
 const toolAssets = ASSETS.filter(a=>a.mdd5y!=null);
 function initTools(){
   const sel = $('tAssetSel');
@@ -953,7 +941,6 @@ function calcPremium(){
 }
 window.calcPremium = calcPremium;
 
-// ---------- 启动 ----------
 renderOverview();
 renderCheap();
 renderRotation();
