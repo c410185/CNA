@@ -1,0 +1,38 @@
+name: update
+on:
+  schedule:
+    - cron: '30 9 * * 1-5'    # 北京时间 17:30
+    - cron: '30 13 * * 1-5'   # 北京时间 21:30，补抓一次
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 update.py
+      # 每次提交数据：留下记录，也避免仓库长期无活动导致定时任务被停用
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add data.js
+          git diff --cached --quiet || git commit -m "data $(date +%F)"
+          git push
+      - run: mkdir site && cp index.html data.js site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
