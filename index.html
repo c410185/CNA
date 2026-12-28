@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>创业板 ÷ 红利低波 轮动信号</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#17202e;--mute:#667085;--line:#d8dde6;--cy:#2456d6;--hl:#b3362b;--mid:#8a93a3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151f;--card:#19202d;--ink:#e8ecf3;--mute:#98a2b3;--line:#303a4b;--cy:#6f97ff;--hl:#ee7468;--mid:#687285}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:680px;margin:auto;padding:24px 16px}
+h1{font-size:16px;font-weight:500;color:var(--mute);margin:0}
+#sig{font-size:40px;font-weight:700;margin:8px 0 0}
+section{background:var(--card);border-radius:10px;padding:16px;margin-top:16px}
+#bar{position:relative;height:12px;margin:30px 0 6px;display:flex}
+#bar i{display:block;height:100%}
+#pin{position:absolute;top:-24px;transform:translateX(-50%);font-weight:700;white-space:nowrap}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small,.mute{color:var(--mute)}
+svg{width:100%;height:auto}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+input{width:120px}
+</style>
+</head>
+<body>
+<main>
+<h1>创业板指 ÷ 中证红利低波</h1>
+<div id="sig">读取中…</div>
+<div id="info" class="mute"></div>
+
+<section>
+  <div id="bar"><i id="z1" style="background:var(--cy)"></i><i id="z2" style="background:var(--mid)"></i><i id="z3" style="background:var(--hl)"></i><span id="pin"></span></div>
+  <div class="row"><small>低于 0.19 买创业板<br>创业板ETF 159915</small><small>中间观望</small><small style="text-align:right">高于 0.34 买红利<br>红利低波ETF 512890</small></div>
+</section>
+
+<section class="row">
+  <div>创业板指<br><b id="c">—</b></div>
+  <div>红利低波 H30269<br><b id="h">—</b></div>
+  <div><button onclick="location.reload()">刷新页面</button></div>
+</section>
+
+<section><div class="mute">历史比值走势</div><div id="chart" class="mute">暂无数据</div></section>
+
+<section>
+  <div class="mute">也可以手动填入两个指数点位计算</div>
+  <input id="mc" type="number" placeholder="创业板指"> <input id="mh" type="number" placeholder="红利低波"> <button onclick="manual()">计算</button>
+</section>
+<p><small>数据每个工作日自动抓取（北京时间）：红利低波来自中证指数官网，创业板指来自腾讯行情，东方财富备用。信号只按固定阈值计算，不构成投资建议。</small></p>
+</main>
+<script src="data.js"></script>
+<script>
+const LOW=0.19, HIGH=0.34;
+const $=id=>document.getElementById(id);
+
+function show(c,h,note){
+  const x=c/h;
+  const [text,color]=x<LOW?['买入创业板','var(--cy)']:x>HIGH?['买入红利低波','var(--hl)']:['观望','var(--ink)'];
+  $('sig').textContent=text;$('sig').style.color=color;
+  document.title=text+' '+x.toFixed(3);
+  $('info').textContent='比值 '+x.toFixed(4)+'，'+note;
+  $('c').textContent=c.toFixed(2);$('h').textContent=h.toFixed(2);
+  const min=Math.min(0.1,x), max=Math.max(0.45,x), pos=v=>(v-min)/(max-min)*100;
+  $('z1').style.width=pos(LOW)+'%';
+  $('z2').style.width=(pos(HIGH)-pos(LOW))+'%';
+  $('z3').style.width=(100-pos(HIGH))+'%';
+  const p=Math.min(94,Math.max(6,pos(x)));
+  $('pin').style.left=p+'%';$('pin').textContent=x.toFixed(3)+' ▼';
+}
+
+function chart(rows){
+  const v=rows.map(r=>r[1]), min=Math.min(0.17,...v), max=Math.max(0.36,...v);
+  const X=i=>40+i/(rows.length-1||1)*550, Y=a=>200-(a-min)/(max-min)*190;
+  const ref=(a,c)=>`<line x1="40" x2="590" y1="${Y(a)}" y2="${Y(a)}" stroke="var(${c})" stroke-dasharray="5 4"/><text x="0" y="${Y(a)+4}" font-size="12" fill="var(${c})">${a}</text>`;
+  $('chart').innerHTML=`<svg viewBox="0 0 600 220">${ref(LOW,'--cy')}${ref(HIGH,'--hl')}<polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="${rows.map((r,i)=>X(i)+','+Y(r[1])).join(' ')}"/><g font-size="12" fill="var(--mute)"><text x="40" y="218">${rows[0][0]}</text><text x="590" y="218" text-anchor="end">${rows.at(-1)[0]}</text></g></svg>`;
+}
+
+function load(){
+  const D=window.DATA;
+  if(!D||!D.rows.length){$('sig').textContent='还没有数据';$('info').textContent='请到仓库的 Actions 页面运行一次 update，完成后刷新。';return}
+  const[d,c,h]=D.rows.at(-1);
+  const old=Date.now()-new Date(d)>5*864e5?'。数据已超过 5 天，请到 Actions 页面查看是否运行失败':'';
+  show(c,h,'数据日期 '+d+'，'+D.updated+' 抓取'+old);
+  chart(D.rows.map(r=>[r[0],r[1]/r[2]]));
+}
+
+function manual(){
+  const c=+$('mc').value,h=+$('mh').value;
+  if(c>0&&h>0)show(c,h,'按手动填入的点位计算');
+}
+
+load();
+</script>
+</body>
+</html>
