@@ -3,92 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>创业板 ÷ 红利低波 轮动信号</title>
+<title>创业板与红利低波轮动指引</title>
 <style>
-:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#17202e;--mute:#667085;--line:#d8dde6;--cy:#2456d6;--hl:#b3362b;--mid:#8a93a3}
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#17202e;--mute:#5b6577;--line:#d8dde6;--cy:#2456d6;--hl:#b3362b;--mid:#9aa3b2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151f;--card:#19202d;--ink:#e8ecf3;--mute:#98a2b3;--line:#303a4b;--cy:#6f97ff;--hl:#ee7468;--mid:#687285}}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:680px;margin:auto;padding:24px 16px}
-h1{font-size:16px;font-weight:500;color:var(--mute);margin:0}
-#sig{font-size:40px;font-weight:700;margin:8px 0 0}
+h1{font-size:32px;margin:0;line-height:1.3}
+h2{font-size:17px;margin:0 0 8px}
 section{background:var(--card);border-radius:10px;padding:16px;margin-top:16px}
-#bar{position:relative;height:12px;margin:30px 0 6px;display:flex}
+.mute,small{color:var(--mute)}
+#warn{color:var(--hl);font-weight:600}
+#bar{position:relative;display:flex;height:12px;margin:32px 0 8px}
 #bar i{display:block;height:100%}
-#pin{position:absolute;top:-24px;transform:translateX(-50%);font-weight:700;white-space:nowrap}
+#bar i{width:30%;background:var(--cy)}
+#bar i+i{width:40%;background:var(--mid)}
+#bar i+i+i{width:30%;background:var(--hl)}
+#pin{position:absolute;top:-28px;transform:translateX(-50%);font-weight:700;white-space:nowrap}
 .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-small,.mute{color:var(--mute)}
+dt{font-weight:700}dd{margin:0 0 10px}
+ol,ul{padding-left:20px;margin:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:not(:first-child),td:not(:first-child){text-align:right}
+#log th,#log td{white-space:nowrap}
 svg{width:100%;height:auto}
-button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
-input{width:120px}
+input{width:130px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input[type=checkbox]{width:auto}label{display:block;margin:4px 0}.scroll{overflow-x:auto}
+button{font:inherit;font-size:13px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;margin:0 6px 10px 0}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.tabs{margin-bottom:4px}
 </style>
 </head>
 <body>
 <main>
-<h1>创业板指 ÷ 中证红利低波</h1>
-<div id="sig">读取中…</div>
-<div id="info" class="mute"></div>
+<div class="mute">按创业板指 ÷ 中证红利低波（价格指数）的规则，现在应当</div>
+<h1 id="sig">还没有数据</h1>
+<div id="info" class="mute">数据由仓库 Actions 定时抓取并写入 data.js。</div>
+<div id="warn"></div>
 
 <section>
-  <div id="bar"><i id="z1" style="background:var(--cy)"></i><i id="z2" style="background:var(--mid)"></i><i id="z3" style="background:var(--hl)"></i><span id="pin"></span></div>
-  <div class="row"><small>低于 0.19 买创业板<br>创业板ETF 159915</small><small>中间观望</small><small style="text-align:right">高于 0.34 买红利<br>红利低波ETF 512890</small></div>
+  <div id="bar"><i></i><i></i><i></i><span id="pin"></span></div>
+  <div class="row"><small>低于 0.19 换创业板</small><small>中间区间维持原持仓</small><small>高于 0.34 换红利</small></div>
+  <p id="gap"></p><p id="advice"></p>
 </section>
 
-<section class="row">
-  <div>创业板指<br><b id="c">—</b></div>
-  <div>红利低波 H30269<br><b id="h">—</b></div>
-  <div><button onclick="location.reload()">刷新页面</button></div>
+<section><h2>第一步：先算能投多少</h2>
+  <label>打算投的钱（元） <input id="cap" type="number"></label>
+  <label>最多能接受亏（元） <input id="loss" type="number"></label>
+  <p id="size" class="mute">填两个数，按历史回撤倒推投入上限（本页输入只存在你自己的浏览器里）。</p>
 </section>
 
-<section><div class="mute">历史比值走势</div><div id="chart" class="mute">暂无数据</div></section>
+<section><h2>第二步：买之前逐条确认</h2><div id="chk">
+  <label><input type="checkbox"> 已留够 3 到 6 个月生活费</label>
+  <label><input type="checkbox"> 这笔钱至少 3 年用不到</label>
+  <label><input type="checkbox"> 没有借钱，也没有融资</label>
+  <label><input type="checkbox"> 账面亏 44% 时能按规则拿住</label>
+  <label><input type="checkbox"> 能接受两三年不换一次仓</label></div>
+  <p id="left" class="mute"></p>
+</section>
+
+<section><h2>按你的持仓</h2><dl id="todo">有数据后显示。</dl></section>
+
+<section><h2>信号出现后怎么做</h2>
+  <ol><li>只看收盘比值，盘中穿线不算。网页显示的最新日期若不是最近交易日收盘，说明是盘中抓的，已自动剔除当天盘中数据。</li><li>下一个交易日卖出原来的 ETF，买入新的（回测按次日收盘价计算）。</li><li>想分批也可以。回测里分 60 个交易日和一次换完，年化差别很小。</li><li>换仓信号出现时，仓库会自动生成一条 Issue 提醒；在仓库右上角点 Watch 关注后，GitHub 会发邮件通知你。</li></ol>
+</section>
+
+<section><h2>比值走势（近约 2 年半）</h2><div id="chart" class="mute">暂无数据</div></section>
 
 <section>
-  <div class="mute">也可以手动填入两个指数点位计算</div>
-  <input id="mc" type="number" placeholder="创业板指"> <input id="mh" type="number" placeholder="红利低波"> <button onclick="manual()">计算</button>
+  <h2>历次换仓之后发生了什么</h2>
+  <div class="tabs"><button type="button" id="t_tr" class="on">含分红（全收益）</button><button type="button" id="t_p">仅价格指数</button></div>
+  <div class="scroll"><table id="log"></table></div>
+  <p><small id="lognote"></small></p>
+  <p>换仓信号不等于底部：2015 年和 2018 年换入红利低波或创业板后，都一度浮亏三成左右。两次信号之间通常隔 2 到 3 年多。</p>
 </section>
-<p><small>数据每个工作日自动抓取（北京时间）：红利低波来自中证指数官网，创业板指来自腾讯行情，东方财富备用。信号只按固定阈值计算，不构成投资建议。</small></p>
+
+<section><h2>回测参考（2013-01-04 至 2026-12-25）</h2>
+  <div class="scroll"><table>
+    <tr><th>做法</th><th>年化（含分红）</th><th>回撤（含分红）</th><th>年化（仅价格）</th><th>回撤（仅价格）</th></tr>
+    <tr><td>0.19/0.34 轮动</td><td><b>26.5%</b></td><td>42.5%</td><td>23.2%</td><td>43.6%</td></tr>
+    <tr><td>一直拿创业板</td><td>9.2%</td><td>69.2%</td><td>8.4%</td><td>69.7%</td></tr>
+    <tr><td>一直拿红利低波</td><td>12.3%</td><td>42.5%</td><td>7.4%</td><td>43.6%</td></tr>
+  </table></div>
+  <ul>
+    <li><b>信号仍按价格比值（0.19 / 0.34）判断</b>，“含分红”只指持有期间按全收益指数计算收益（分红再投资）。因为红利低波分红多，全收益比值会长期下移，现在只有约 0.097，<b>不能把 0.19 / 0.34 直接套在全收益比值上</b>。</li>
+    <li>分 60 天切换：含分红年化 26.4%（一次换完 26.5%），最大回撤 46.2%（一次换完 42.5%）。</li>
+    <li>起点和起手资产很影响结果（含分红口径）：2016 年起手创业板，年化 12.6%、最大回撤 50.9%；2016 年起手红利低波，年化 19.3%、回撤 36.2%。</li>
+    <li>135 组阈值（买 0.15–0.23、卖 0.28–0.42）含分红年化在 18.9%–30.7% 之间，中位 23.9%；买入线 0.20 时年化 25.2%，低于 0.19 的 26.5%。</li>
+  </ul>
+</section>
+
+<section><h2>下单前看一眼</h2>
+  <ul>
+    <li>按约 43% 的历史最大回撤，投入 10 万元可能一度只剩约 5.7 万元，以后也可能跌得更多。用长期不用的钱，不要借钱投。</li>
+    <li>近 14 年只切换了 5 次，阈值又是看着这段历史选的，以后的收益可能差很多。</li>
+    <li>“含分红”用的是指数全收益口径，<b>没有扣除</b> ETF 管理费托管费、交易佣金、跟踪误差和分红再投资时间差，真实到手收益会更低一些。</li>
+    <li>红利低波指数的选样和权重规则在 2026 年 12 月 14 日调整过，以后表现可能不同。</li>
+  </ul>
+</section>
+
+<section><h2>什么时候要重新评估这套规则</h2>
+  <ul><li>价格比值跑出 2013 年以来的区间（0.149 到 0.439）。</li><li>超过 4 年没有任何信号（历史间隔约 2.3 到 3.4 年）。</li><li>指数编制规则再次修改。</li><li>你自己的收入或用钱计划变了。</li></ul>
+</section>
+
+<section><h2>手动试算</h2>
+  <input id="mc" type="number" placeholder="创业板指"> <input id="mh" type="number" placeholder="红利低波">
+  <div id="try" class="mute">填入两个点位，看价格比值落在哪一段。</div>
+</section>
+
+<p><small>数据每个工作日北京时间 17:30 自动抓取、21:30 补抓：红利低波（H30269）来自中证指数官网，创业板指（399006）来自腾讯行情，东方财富备用。信号比值用价格指数；含分红回测用全收益指数（创业板 R 399606、红利低波全收益 H20269）。回测为信号次日收盘成交，未计 ETF 费用。本页按投顾的思路整理，但并非持牌投资顾问意见，不构成投资建议。</small></p>
 </main>
 <script src="data.js"></script>
 <script>
-const LOW=0.19, HIGH=0.34;
-const $=id=>document.getElementById(id);
+const LOW=0.19,HIGH=0.34,$=id=>document.getElementById(id);
+const N={创:['创业板','159915'],红:['红利低波','512890']};
+// 经核对的历史信号：[日期, 方向, 信号比值, 全收益涨跌%, 全收益浮亏%, 价格涨跌%, 价格浮亏%]
+const seed=[
+  ['2015-05-11','红',.347,13,-31,2,-32],
+  ['2018-01-10','创',.188,55,-33,52,-33],
+  ['2020-07-29','红',.340,41,-2,20,-3],
+  ['2024-01-03','创',.189,117,-14,111,-15],
+  ['2026-05-07','红',.341,6,-10,2,-11]
+];
+const s=seed.map(r=>r.slice(0,3)),rows=window.DATA?.rows||[],seedEnd=seed.at(-1)[0];
+for(const[d,c,h]of rows){
+  const x=c/h,cur=s.at(-1)[1],n=x<LOW?'创':x>HIGH?'红':cur;
+  if(d>seedEnd&&n!==cur)s.push([d,n,x]);
+}
+const[sd,pos]=s.at(-1),other=pos==='红'?'创':'红',full=k=>N[k][0]+' ETF（'+N[k][1]+'）';
 
-function show(c,h,note){
+let mode='tr',isNewDyn=false;
+function stat(i){
+  const at=k=>rows.findIndex(r=>r[0]===s[k][0]),a=at(i);
+  if(a<0||i<seed.length)return null;
+  isNewDyn=true;
+  const bi=i+1<s.length?at(i+1):-1,b=bi>=0?bi+1:rows.length-1,col=s[i][1]==='创'?1:2;
+  const g=rows.slice(a+1,b+1).map(r=>r[col]);
+  return g.length?[Math.round((g.at(-1)/g[0]-1)*100),Math.round((Math.min(...g)/g[0]-1)*100)]:[];
+}
+function renderLog(){
+  isNewDyn=false;
+  $('t_tr').className=mode==='tr'?'on':'';
+  $('t_p').className=mode==='p'?'on':'';
+  const html=s.map((item,i)=>{
+    let g,m;
+    if(i<seed.length){g=mode==='tr'?seed[i][3]:seed[i][5];m=mode==='tr'?seed[i][4]:seed[i][6];}
+    else{const st=stat(i);g=st?.[0];m=st?.[1];}
+    return`<tr><td>${item[0]}</td><td>${N[item[1]][0]}</td><td>${item[2].toFixed(3)}</td><td>${g??'—'}%</td><td>${m??'—'}%</td></tr>`;
+  }).reverse().join('');
+  $('log').innerHTML='<tr><th>信号日</th><th>换入</th><th>比值</th><th>涨跌</th><th>最深浮亏</th></tr>'+html;
+  $('lognote').textContent=mode==='tr'
+    ?'含分红口径：历史 5 段按全收益指数（399606 / H20269）测算'+(isNewDyn?'；2026-05-07 之后的新记录网页端只有价格指数，按价格指数计算':'')+'。最深浮亏为买入后相对买入成本的最大跌幅。'
+    :'仅价格指数口径，不含分红：与信号比值使用同一套价格序列。';
+}
+$('t_tr').onclick=()=>{mode='tr';renderLog();};
+$('t_p').onclick=()=>{mode='p';renderLog();};
+renderLog();
+
+// 本地保存测算输入与勾选状态
+const store={get(k){try{return JSON.parse(localStorage.getItem('cna_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('cna_'+k,JSON.stringify(v))}catch(e){}}};
+function calcSize(){
+  const t=+$('cap').value,l=+$('loss').value;
+  store.set('cap',$('cap').value);store.set('loss',$('loss').value);
+  if(!(t>0&&l>0)){$('size').textContent='填两个数，按历史回撤倒推投入上限。';return;}
+  const f=r=>Math.floor(Math.min(t,l/r)).toLocaleString();
+  $('size').textContent=`按历史最大回撤约 44%（保守取整），投入不超过 ${f(.44)} 元；留些余地按 60% 极端回撤算，不超过 ${f(.6)} 元。`;
+}
+$('cap').value=store.get('cap')||'';$('loss').value=store.get('loss')||'';
+$('cap').oninput=$('loss').oninput=calcSize;calcSize();
+
+const boxes=[...document.querySelectorAll('#chk input')],savedChk=store.get('chk')||[];
+boxes.forEach((b,i)=>{b.checked=!!savedChk[i];b.onchange=()=>{left();store.set('chk',boxes.map(x=>x.checked));}});
+function left(){const n=boxes.filter(b=>!b.checked).length;$('left').textContent=n?`还有 ${n} 项没确认，确认完再买。`:'都确认了。下单前再看一眼最新收盘比值。';}
+left();
+
+if(rows.length){
+  const[d,c,h]=rows.at(-1),x=c/h,fresh=sd===d;
+  $('sig').textContent=(fresh?'新信号：换入':'继续持有')+N[pos][0];
+  $('sig').style.color=pos==='创'?'var(--cy)':'var(--hl)';
+  $('info').textContent=`比值 ${x.toFixed(4)}（信号日 ${sd}）· ${d} 收盘数据 · ${window.DATA.updated} 抓取`;
+  if(Date.now()-new Date(d+'T00:00:00+08:00')>5*864e5)$('warn').textContent='数据已超过 5 天未更新，请到仓库 Actions 页面查看是否运行失败。';
+  const p=x<LOW?x/LOW*30:x>HIGH?70+(x-HIGH)/0.15*30:30+(x-LOW)/(HIGH-LOW)*40;
+  $('pin').style.left=Math.min(92,Math.max(8,p))+'%';$('pin').textContent=x.toFixed(3)+' ▼';
+  const down=pos==='红',line=down?LOW:HIGH;
+  $('gap').textContent=`距下一次换仓：创业板指相对红利低波还要${down?'跌':'涨'} ${(Math.abs(1-line/x)*100).toFixed(1)}%。如果红利低波不变，就是创业板指${down?'低于':'高于'} ${(line*h).toFixed(0)} 点。`;
+  $('todo').innerHTML=`<dt>手里是${full(pos)}</dt><dd>${fresh?'今天收盘刚出信号，按规则在下一交易日换入并拿住（若已换好则不动）。':'继续持有，不用操作。'}</dd><dt>手里是${full(other)}</dt><dd>按规则，应在 ${sd} 的信号后换成${N[pos][0]}。</dd><dt>还没买</dt><dd>规则没有规定。现在买${N[pos][0]}能跟上规则，但要承担它下跌的风险；等下一个信号再买${N[other][0]}，可能要等很久，期间拿不到指数收益。</dd>`;
+  const near=Math.abs(1-line/x)<0.03;
+  $('advice').textContent=fresh?'刚出现换仓信号，按上面的步骤换。换完之后仍可能下跌。':near?'离换仓线很近了。先想好怎么换，没到线不提前动。'+(down?'回测里把买入线提到 0.20（仅价格口径），年化 22.0%，低于 0.19 的 23.2%；含分红口径则是 25.2% 对 26.5%。':''):'离换仓线还远，按现有持仓不动。';
+  chart(rows.map(r=>[r[0],r[1]/r[2]]));
+}
+
+function chart(a){
+  const v=a.map(r=>r[1]),min=Math.min(0.17,...v),max=Math.max(0.36,...v);
+  const X=i=>40+i/(a.length-1||1)*550,Y=y=>200-(y-min)/(max-min)*180;
+  const ref=(y,c)=>`<line x1="40" x2="590" y1="${Y(y)}" y2="${Y(y)}" stroke="var(${c})" stroke-dasharray="5 4"/><text x="0" y="${Y(y)+4}" font-size="12" fill="var(${c})">${y}</text>`;
+  const dots=s.map(([d,k])=>{const i=a.findIndex(r=>r[0]===d);return i<0?'':`<circle cx="${X(i)}" cy="${Y(a[i][1])}" r="5" fill="var(${k==='创'?'--cy':'--hl'})"/>`}).join('');
+  $('chart').innerHTML=`<svg viewBox="0 0 600 225">${ref(LOW,'--cy')}${ref(HIGH,'--hl')}<polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="${a.map((r,i)=>X(i)+','+Y(r[1])).join(' ')}"/>${dots}<g font-size="12" fill="var(--mute)"><text x="40" y="218">${a[0][0]}</text><text x="590" y="218" text-anchor="end">${a.at(-1)[0]}</text></g></svg><small>圆点是换仓信号；纵轴为价格比值</small>`;
+}
+$('mc').oninput=$('mh').oninput=()=>{
+  const c=+$('mc').value,h=+$('mh').value;if(!(c>0&&h>0))return;
   const x=c/h;
-  const [text,color]=x<LOW?['买入创业板','var(--cy)']:x>HIGH?['买入红利低波','var(--hl)']:['观望','var(--ink)'];
-  $('sig').textContent=text;$('sig').style.color=color;
-  document.title=text+' '+x.toFixed(3);
-  $('info').textContent='比值 '+x.toFixed(4)+'，'+note;
-  $('c').textContent=c.toFixed(2);$('h').textContent=h.toFixed(2);
-  const min=Math.min(0.1,x), max=Math.max(0.45,x), pos=v=>(v-min)/(max-min)*100;
-  $('z1').style.width=pos(LOW)+'%';
-  $('z2').style.width=(pos(HIGH)-pos(LOW))+'%';
-  $('z3').style.width=(100-pos(HIGH))+'%';
-  const p=Math.min(94,Math.max(6,pos(x)));
-  $('pin').style.left=p+'%';$('pin').textContent=x.toFixed(3)+' ▼';
-}
-
-function chart(rows){
-  const v=rows.map(r=>r[1]), min=Math.min(0.17,...v), max=Math.max(0.36,...v);
-  const X=i=>40+i/(rows.length-1||1)*550, Y=a=>200-(a-min)/(max-min)*190;
-  const ref=(a,c)=>`<line x1="40" x2="590" y1="${Y(a)}" y2="${Y(a)}" stroke="var(${c})" stroke-dasharray="5 4"/><text x="0" y="${Y(a)+4}" font-size="12" fill="var(${c})">${a}</text>`;
-  $('chart').innerHTML=`<svg viewBox="0 0 600 220">${ref(LOW,'--cy')}${ref(HIGH,'--hl')}<polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="${rows.map((r,i)=>X(i)+','+Y(r[1])).join(' ')}"/><g font-size="12" fill="var(--mute)"><text x="40" y="218">${rows[0][0]}</text><text x="590" y="218" text-anchor="end">${rows.at(-1)[0]}</text></g></svg>`;
-}
-
-function load(){
-  const D=window.DATA;
-  if(!D||!D.rows.length){$('sig').textContent='还没有数据';$('info').textContent='请到仓库的 Actions 页面运行一次 update，完成后刷新。';return}
-  const[d,c,h]=D.rows.at(-1);
-  const old=Date.now()-new Date(d)>5*864e5?'。数据已超过 5 天，请到 Actions 页面查看是否运行失败':'';
-  show(c,h,'数据日期 '+d+'，'+D.updated+' 抓取'+old);
-  chart(D.rows.map(r=>[r[0],r[1]/r[2]]));
-}
-
-function manual(){
-  const c=+$('mc').value,h=+$('mh').value;
-  if(c>0&&h>0)show(c,h,'按手动填入的点位计算');
-}
-
-load();
+  $('try').textContent=`比值 ${x.toFixed(4)}：${x<LOW?'落在换入创业板区间':x>HIGH?'落在换入红利低波区间':'在中间区间，维持持仓'}（以收盘为准）。`;
+};
 </script>
 </body>
 </html>
